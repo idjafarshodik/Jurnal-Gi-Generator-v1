@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jurnal GI Generator — by Chepp </title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap (for layout, responsive & buttons) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Flatpickr (date & time pickers) -->
+  <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+
+  <!-- SweetAlert2 (alerts) -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+  <style>
+   :root{
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #0b1b26;
+  --muted: #6b7280;
+  --accent: #0a7cab;
+  --input-border: #d1dbe4;
+  --radius: 10px;
+}
+
+/* Dark Mode */
+.theme-dark{
+  --bg: #0e1a24;
+  --card: #15232f;
+  --text: #e8f6ff;
+  --muted: #9fb9ce;
+  --accent: #4db9e8;
+  --input-border: #2f4656;
+}
+
+html,body{
+  height:100%;
+  margin:0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+}
+body{
+  background:var(--bg);
+  color:var(--text);
+  padding:18px;
+}
+.card-app{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:18px;
+  box-shadow:0 6px 18px rgba(10,20,30,0.06);
+  border:1px solid rgba(11,27,38,0.04);
+}
+label.small{ font-size:0.82rem; color:var(--muted); }
+.muted{ color:var(--muted); }
+
+input, textarea, select{
+  border:1px solid var(--input-border);
+  background:transparent;
+  color:inherit;
+  border-radius:8px;
+  padding:8px 10px;
+}
+textarea{ min-height:84px; resize:vertical; }
+
+.btn-accent{ background:var(--accent); color:#fff; border:none; }
+.btn-outline-accent{ color:var(--accent); border:1px solid rgba(13,100,130,0.12); background:transparent; }
+.small-action{ padding:6px 10px; font-size:0.9rem; border-radius:8px; }
+
+.entry-row{ gap:8px; align-items:center; display:flex; margin-bottom:8px; }
+.time-input{ width:110px; min-width:90px; }
+.status-select{ width:120px; min-width:90px; }
+.remove-btn{ padding:6px 10px; border-radius:8px; }
+
+pre#preview{
+  white-space:pre-wrap;
+  background:#071018;
+  color:#e6f7ff;
+  padding:12px;
+  border-radius:8px;
+  overflow:auto;
+  max-height:360px;
+}
+
+/* Header kolom di atas daftar input */
+.entry-header{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  margin-bottom:6px;
+  font-size:0.8rem;
+  font-weight:600;
+  color:var(--muted);
+  padding:0 4px;
+}
+.entry-header div{text-align:left;}
+.entry-header .col-time{width:110px; min-width:90px;}
+.entry-header .col-status{width:120px; min-width:90px;}
+.entry-header .col-desc{flex-grow:1;}
+
+/* RESPONSIVE */
+@media (max-width:767px){
+  .entry-row{ flex-wrap:wrap; }
+  .time-input, .status-select{ width:100%; min-width:unset; }
+
+  /* Form control mobile */
+  input.form-control,
+  select.form-control,
+  textarea.form-control{
+    border:2px solid var(--accent)!important;
+    background-color:#fff!important;
+    color:var(--text);
+    border-radius:10px;
+  }
+
+  body.theme-dark input.form-control,
+  body.theme-dark select.form-control,
+  body.theme-dark textarea.form-control{
+    background-color:#1e2c38!important;
+    border:2px solid var(--accent)!important;
+    color:#e8f6ff;
+  }
+
+  input.form-control:focus,
+  select.form-control:focus,
+  textarea.form-control:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 6px rgba(10,124,171,0.5);
+    outline:none;
+  }
+
+  .btn{
+    border:2px solid var(--accent)!important;
+    font-weight:500;
+  }
+
+  .col-md-3, .col-md-6, .col-md-12{
+    padding-left:4px;
+    padding-right:4px;
+  }
+
+  /* Header input di HP tampil vertikal */
+  .entry-header{
+    flex-wrap:wrap;
+    font-size:0.78rem;
+    margin-bottom:4px;
+  }
+  .entry-header .col-time,
+  .entry-header .col-status,
+  .entry-header .col-desc{
+    width:100%;
+  }
+  .entry-header div::after{
+    content:":";
+  }
+}
+
+footer{
+  color:var(--muted);
+  font-size:0.85rem;
+  padding:20px 0 28px; /* tambah jarak bawah */
+  margin-top:24px;     /* beri jarak dari konten atas */
+  transition:color 0.3s ease;
+}
+footer strong{
+  color:var(--accent);
+  font-weight:600;
+}
+.theme-dark footer{
+  color:#9fb9ce;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="d-flex mb-3 align-items-center">
+      <div>
+        <h3 class="mb-0">Jurnal Gen v.1</h3>
+        <div class="muted">Alat bantu tulis JURNAL WA</div>
+      </div>
+      <div class="ms-auto d-flex gap-2">
+        <button id="themeToggle" class="btn btn-outline-accent small-action" aria-pressed="false">Toggle Theme</button>
+        <button id="resetStorage" class="btn btn-outline-accent small-action">Clear All</button>
+      </div>
+    </div>
+
+    <div class="card-app mb-3">
+      <div class="row g-3">
+        <div class="col-md-6">
+         <label class="small">Nama GI</label>
+          <select id="giSelect" class="form-control">
+            <option>PAMEKASAN</option>
+            <option>GILITIMUR</option>
+            <option>BANGKALAN</option>
+            <option>SAMPANG</option>
+            <option>GULUK-GULUK</option>
+            <option>SUMENEP</option>
+            <option value="other">Lainnya</option>
+          </select>
+
+          <input id="giName" class="form-control" placeholder="Masukkan nama GI" style="display:none;">
+
+        </div>
+        <div class="col-md-3">
+          <label class="small">Tanggal</label>
+          <input id="date" class="form-control" placeholder="Pilih tanggal" />
+        </div>
+        <div class="col-md-3">
+          <label class="small">Hari (otomatis)</label>
+          <input id="weekday" class="form-control" readonly />
+        </div>
+
+        <div class="col-12">
+          <label class="small">Uraian Pekerjaan</label>
+          <textarea id="jobDesc" class="form-control" placeholder="Deskripsi pekerjaan..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <div class="card-app">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <strong>Pelepasan Tegangan</strong>
+              <div class="muted small">Tambah / hapus baris</div>
+            </div>
+            <div>
+              <button id="addReleaseBtn" class="btn btn-accent small-action">+ Tambah</button>
+            </div>
+          </div>
+          <div class="entry-header">
+          <div class="col-time">Waktu</div>
+          <div class="col-desc">Peralatan</div>
+          <div class="col-status">Status</div>
+        </div>
+        <div id="releaseList"></div>
+
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card-app">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <strong>Penormalan Tegangan</strong>
+              <div class="muted small">Tambah / hapus baris</div>
+            </div>
+            <div>
+              <button id="addNormalizeBtn" class="btn btn-accent small-action">+ Tambah</button>
+            </div>
+          </div>
+         <div class="entry-header">
+  <div class="col-time">Waktu</div>
+  <div class="col-desc">Peralatan</div>
+  <div class="col-status">Status</div>
+</div>
+<div id="normalizeList"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-app mb-3">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="small">Dispatcher</label>
+          <input id="dispatcher" class="form-control" placeholder="contoh : Bagogo" />
+        </div>
+        <div class="col-md-3">
+          <label class="small">Pengawas Manuver</label>
+          <input id="pengawasManuver" class="form-control" placeholder="contoh : Bagaga" />
+        </div>
+        <div class="col-md-3">
+          <label class="small">Pengawas Pekerjaan</label>
+          <input id="pengawasPekerjaan" class="form-control" placeholder="contoh : Bagigi" />
+        </div>
+        <div class="col-md-3">
+          <label class="small">Pengawas K3</label>
+          <input id="pengawasK3" class="form-control" placeholder="contoh : Bagege " />
+        </div>
+        <div class="col-md-3">
+          <label class="small">Pelaksana Manuver</label>
+          <input id="pelaksanaManuver" class="form-control" placeholder="contoh : Tom" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card-app mb-3">
+      <label class="small">Pesan Tambahan (opsional)</label>
+      <select id="pesanTambahan" class="form-control">
+        <option value="">(tanpa pesan tambahan)</option>
+
+        <!-- Pesan Awal -->
+        <option>Semoga pekerjaan diberikan keamanan dan kelancaran🙏</option>
+        <option>Bismillah, Semoga pekerjaan lancar dan personil aman🙏🏻🙏🏻</option>
+        <option>Bismillah semoga pekerjaan berjalan lancar personil aman 🤲</option>
+
+        <!-- Pesan Akhir -->
+        <option>Alhamdulillah pekerjaan sudah selesai dengan dan lancar🙏</option>
+        <option>Alhamdulillah pekerjaan sudah selesai dengan aman dan lancar🙏</option>
+        <option>Alhamdulillah pekerjaan telah selesai dengan lancar, aman personil dan peralatan, terimakasih 🙏🏻</option>
+      </select>
+    </div>
+
+
+    <div class="d-flex gap-2 mb-3">
+      <button id="generateBtn" class="btn btn-accent">Generate</button>
+      <button id="copyBtn" class="btn btn-outline-accent">Copy to Clipboard</button>
+      <button id="resetBtn" class="btn btn-danger">Reset Form</button>
+    </div>
+
+    <div class="card-app">
+      <label class="small">Preview / Hasil</label>
+      <pre id="preview">(klik Generate untuk melihat hasil)</pre>
+    </div>
+
+  </div>
+
+  <!-- Libraries (placed at end) -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+  (function(){
+    'use strict';
+
+    // --- storage keys
+    const LS = {
+      pesan: 'jg_v3_pesan',
+      theme: 'jg_v3_theme',
+      gi: 'jg_v3_gi',
+      date: 'jg_v3_date',
+      job: 'jg_v3_job',
+      release: 'jg_v3_release',
+      normalize: 'jg_v3_normalize',
+      dispatcher: 'jg_v3_dispatcher',
+      pm: 'jg_v3_pm',
+      pp: 'jg_v3_pp',
+      pk3: 'jg_v3_pk3',
+      plm: 'jg_v3_plm'
+    };
+
+    // --- DOM
+    const root = document.documentElement;
+    const body = document.body;
+    const themeToggle = document.getElementById('themeToggle');
+    const resetStorageBtn = document.getElementById('resetStorage');
+    const giInput = document.getElementById('giName');
+    const dateInput = document.getElementById('date');
+    const weekdayInput = document.getElementById('weekday');
+    const jobDesc = document.getElementById('jobDesc');
+    const releaseList = document.getElementById('releaseList');
+    const normalizeList = document.getElementById('normalizeList');
+    const addReleaseBtn = document.getElementById('addReleaseBtn');
+    const addNormalizeBtn = document.getElementById('addNormalizeBtn');
+    const dispatcher = document.getElementById('dispatcher');
+    const pengawasManuver = document.getElementById('pengawasManuver');
+    const pengawasPekerjaan = document.getElementById('pengawasPekerjaan');
+    const pengawasK3 = document.getElementById('pengawasK3');
+    const pelaksanaManuver = document.getElementById('pelaksanaManuver');
+    const generateBtn = document.getElementById('generateBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const preview = document.getElementById('preview');
+    const pesanTambahan = document.getElementById('pesanTambahan');
+
+    // defensive helpers
+    const safeSet = (k,v)=>{ try{ localStorage.setItem(k, v == null ? '' : v); }catch(e){ console.warn('LS set', e); } };
+    const safeGet = k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+
+    // init theme
+    function applyTheme(name){
+      if(String(name) === 'dark') body.classList.add('theme-dark'); else body.classList.remove('theme-dark');
+      try{ safeSet(LS.theme, name); }catch(e){}
+    }
+    // restore theme
+    applyTheme(safeGet(LS.theme) || 'light');
+    themeToggle.addEventListener('click', ()=> applyTheme(body.classList.contains('theme-dark') ? 'light' : 'dark') );
+    
+   resetStorageBtn.addEventListener('click', ()=> {
+        Swal.fire({
+          title: 'Bersihkan semua data lokal?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Ya, hapus'
+        }).then(res=>{
+          if(res.isConfirmed){
+            try {
+              // Hentikan autosave & event otomatis
+              if (window.__jg_autosave) clearInterval(window.__jg_autosave);
+              Object.values(LS).forEach(k=>localStorage.removeItem(k));
+            } catch(e){ console.warn(e); }
+
+            // Delay sedikit agar SweetAlert selesai tampil
+            Swal.fire('Dihapus','Local storage dibersihkan. Reload halaman.','success')
+              .then(()=>{
+                // pastikan reload benar-benar bersih
+                sessionStorage.clear();
+                location.reload(true);
+              });
+          }
+        });
+      });
+
+    // Datepicker init
+    let datePicker = null;
+    try{
+      datePicker = flatpickr(dateInput, {
+        dateFormat: 'd-m-Y',
+        onChange: function(selectedDates, dateStr){
+          if(selectedDates && selectedDates[0]){
+            try{ weekdayInput.value = selectedDates[0].toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric'} ); }catch(e){ weekdayInput.value = dateStr; }
+          } else weekdayInput.value = '';
+          safeSet(LS.date, dateStr);
+        }
+      });
+    }catch(e){
+      console.warn('flatpickr failed', e);
+    }
+
+    // row factory (time + desc + status + remove)
+    function makeRow(data){
+      data = data || {};
+      const row = document.createElement('div');
+      row.className = 'entry-row';
+
+      const time = document.createElement('input');
+      time.type = 'text';
+      time.className = 'time-input form-control';
+      time.placeholder = 'HH:MM';
+      time.value = data.time || '';
+
+      const desc = document.createElement('input');
+      desc.type = 'text';
+      desc.className = 'form-control desc-input';
+      desc.placeholder = 'cont : PMT 150KV PAMEKASAN 2..';
+      desc.value = data.text || '';
+
+      const status = document.createElement('select');
+      status.className = 'status-select form-select';
+      const opts = [
+        {v:'', t:'Status'},
+        {v:'#', t:'#'},
+        {v:'//', t:'//'},
+        {v:'(Drawin)', t:'(Drawin)'},
+        {v:'(Drawout)', t:'(Drawout)'}
+      ];
+      opts.forEach(o=>{
+        const op = document.createElement('option'); op.value = o.v; op.textContent = o.t;
+        if(String(data.status||'') === String(o.v)) op.selected = true;
+        status.appendChild(op);
+      });
+
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'btn btn-outline-danger remove-btn';
+      rm.textContent = 'Hapus';
+
+      // append
+      row.appendChild(time);
+      row.appendChild(desc);
+      row.appendChild(status);
+      row.appendChild(rm);
+
+      // init timepicker for this input
+      try{ flatpickr(time, { enableTime:true, noCalendar:true, dateFormat:'H:i', time_24hr:true }); }catch(e){}
+
+      // events
+      time.addEventListener('change', persistAll);
+      desc.addEventListener('input', persistAll);
+      status.addEventListener('change', persistAll);
+      rm.addEventListener('click', ()=>{ row.remove(); persistAll(); });
+      desc.addEventListener('input', () => {desc.value = desc.value.toUpperCase(); });
+
+
+      return row;
+    }
+
+    // add row helpers
+    addReleaseBtn.addEventListener('click', ()=>{ releaseList.appendChild(makeRow()); persistAll(); });
+    addNormalizeBtn.addEventListener('click', ()=>{ normalizeList.appendChild(makeRow()); persistAll(); });
+
+    // persist and load
+    function getRowsData(container){
+      const out = [];
+      if(!container) return out;
+      Array.from(container.children).forEach(row=>{
+        const t = row.querySelector('.time-input')?.value?.trim() || '';
+        const txt = row.querySelector('.desc-input')?.value?.trim() || '';
+        // note: status is the select element
+        const st = row.querySelector('select')?.value || '';
+        if(t || txt || st) out.push({ time: t, text: txt, status: st });
+      });
+      return out;
+    }
+    function persistAll(){
+      try{
+        safeSet(LS.pesan, pesanTambahan.value || '');
+
+        safeSet(LS.gi, giInput.value || '');
+        safeSet(LS.job, jobDesc.value || '');
+        safeSet(LS.release, JSON.stringify(getRowsData(releaseList)));
+        safeSet(LS.normalize, JSON.stringify(getRowsData(normalizeList)));
+        safeSet(LS.dispatcher, dispatcher.value || '');
+        safeSet(LS.pm, pengawasManuver.value || '');
+        safeSet(LS.pp, pengawasPekerjaan.value || '');
+        safeSet(LS.pk3, pengawasK3.value || '');
+        safeSet(LS.plm, pelaksanaManuver.value || '');
+      }catch(e){ console.warn('persistAll', e); }
+    }
+
+    function loadAll(){
+      try{
+        const gi = safeGet(LS.gi) || '';
+        if(giInput) giInput.value = gi;
+
+        const job = safeGet(LS.job) || '';
+        if(jobDesc) jobDesc.value = job;
+
+        const relRaw = safeGet(LS.release);
+        const norRaw = safeGet(LS.normalize);
+
+        releaseList.innerHTML = '';
+        normalizeList.innerHTML = '';
+
+        try{
+          const rel = relRaw ? JSON.parse(relRaw) : [];
+          if(Array.isArray(rel) && rel.length) rel.forEach(r=> releaseList.appendChild(makeRow(r)));
+        }catch(e){ console.warn('parse rel', e); }
+
+        try{
+          const nor = norRaw ? JSON.parse(norRaw) : [];
+          if(Array.isArray(nor) && nor.length) nor.forEach(r=> normalizeList.appendChild(makeRow(r)));
+        }catch(e){ console.warn('parse nor', e); }
+
+        // ensure at least one row each
+        if(releaseList.children.length === 0) releaseList.appendChild(makeRow());
+        if(normalizeList.children.length === 0) normalizeList.appendChild(makeRow());
+
+        // other fields
+        pesanTambahan.value = safeGet(LS.pesan) || '';
+        dispatcher.value = safeGet(LS.dispatcher) || '';
+        pengawasManuver.value = safeGet(LS.pm) || '';
+        pengawasPekerjaan.value = safeGet(LS.pp) || '';
+        pengawasK3.value = safeGet(LS.pk3) || '';
+        pelaksanaManuver.value = safeGet(LS.plm) || '';
+
+        // date & weekday
+        const d = safeGet(LS.date);
+        if(d && datePicker && typeof datePicker.setDate === 'function'){ try{ datePicker.setDate(d, true); }catch(e){} }
+        updateWeekdayFromPicker();
+      }catch(e){ console.warn('loadAll', e); }
+    }
+
+    function updateWeekdayFromPicker(){
+      try{
+        if(datePicker && datePicker.selectedDates && datePicker.selectedDates.length){
+          const dd = datePicker.selectedDates[0];
+          weekdayInput.value = dd.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+        } else weekdayInput.value = '';
+      }catch(e){ weekdayInput.value = ''; }
+    }
+
+    // attach simple input persist listeners
+    [giInput, jobDesc, dispatcher, pengawasManuver, pengawasPekerjaan, pengawasK3, pelaksanaManuver].forEach(el=>{
+      if(!el) return;
+      el.addEventListener('input', persistAll);
+    });
+
+    // generate output text (format: space before status always)
+    function formatEntry(e){
+      if(!e) return '';
+      const waktu = (e.time || '').trim();
+      const ket   = (e.text || '').trim();
+      const st    = (e.status || '').trim();
+
+      // Format: WAKTU + KETERANGAN + STATUS
+      let line = waktu;
+      if(ket) line += ' ' + ket;
+      if(st) line += ' ' + st;
+      return line.trim();
+    }
+
+
+    function generate(){
+    try{
+      persistAll(); 
+
+      // GI
+      let selectedGI = giSelect.value === "other" ? giName.value.trim() : giSelect.value.trim();
+      if(!selectedGI) selectedGI = "PAMEKASAN";
+      const gi = `*JURNAL GI ${selectedGI.toUpperCase()}*`;
+
+      // Tanggal
+      const d = datePicker?.selectedDates?.[0];
+      let tgl = d ? d.toLocaleDateString('id-ID',{weekday:"long",day:"numeric",month:"long",year:"numeric"}) : (dateInput.value || '');
+
+      const job = (jobDesc.value || '').trim();
+      const rels = getRowsData(releaseList).map(formatEntry).filter(Boolean);
+      const nors = getRowsData(normalizeList).map(formatEntry).filter(Boolean);
+
+      const hasil = [];
+      hasil.push(gi);
+      hasil.push(tgl);
+      hasil.push('');
+
+      // Pekerjaan
+      hasil.push('Ket: ' + '*'+( job ? job : '(tidak ada)')+'*');
+     // hasil.push(job ? job : '(tidak ada)');
+      hasil.push('');
+
+      // Pelepasan
+      hasil.push('*Pembebasan tegangan:*');
+      hasil.push(rels.length ? rels.join('\n') : '(tidak ada)');
+      hasil.push('');
+
+      // Penormalan hanya jika ada data
+      // Penormalan tegangan (jika kosong, tidak ditampilkan sama sekali)
+      if(nors.length){
+        hasil.push('*Penormalan tegangan:*');
+        hasil.push(nors.join('\n'));
+        hasil.push('');
+      }
+
+
+      hasil.push('Dispatcher: ' + (dispatcher.value || ''));
+      hasil.push('Pengawas Manuver: ' + (pengawasManuver.value || ''));
+      hasil.push('Pengawas pekerjaan: ' + (pengawasPekerjaan.value || ''));
+      hasil.push('Pengawas K3: ' + (pengawasK3.value || ''));
+      hasil.push('Pelaksana Manuver: ' + (pelaksanaManuver.value || ''));
+      hasil.push('');
+
+      const psn = (pesanTambahan.value || '').trim();
+      hasil.push(psn ? psn : 'Terimakasih');
+
+      preview.textContent = hasil.join('\n');
+
+    }catch(e){
+      console.error(e);
+      Swal.fire('Error','Generate gagal. Cek console.','error');
+    }
+  }
+
+
+    generateBtn.addEventListener('click', generate);
+
+    // copy to clipboard (with fallback)
+    copyBtn.addEventListener('click', async ()=>{
+      const text = preview.textContent || '';
+      if(!text.trim()){ Swal.fire('Kosong','Klik Generate dulu untuk membuat teks','warning'); return; }
+      try{
+        await navigator.clipboard.writeText(text);
+        Swal.fire({ toast:true, position:'top-end', icon:'success', title:'Teks disalin', showConfirmButton:false, timer:1200 });
+      }catch(e){
+        // fallback
+        try{
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          Swal.fire('Disalin (fallback)', '', 'success');
+        }catch(err){ Swal.fire('Gagal','Tidak dapat menyalin teks', 'error'); }
+      }
+    });
+
+    // reset form (local only)
+    resetBtn.addEventListener('click', ()=>{
+      Swal.fire({
+        title:'Reset form?',
+        text:'Ini akan mengosongkan form (localStorage tidak dihapus).',
+        showCancelButton:true,
+        confirmButtonText:'Reset'
+      }).then(res=>{
+        if(res.isConfirmed){
+          try{
+            giInput.value=''; dateInput._flatpickr && dateInput._flatpickr.clear(); weekdayInput.value=''; jobDesc.value='';
+            dispatcher.value=''; pengawasManuver.value=''; pengawasPekerjaan.value=''; pengawasK3.value='';
+            releaseList.innerHTML=''; normalizeList.innerHTML=''; releaseList.appendChild(makeRow()); normalizeList.appendChild(makeRow());
+            preview.textContent='(klik Generate untuk melihat hasil)';
+          }catch(e){ console.warn(e); }
+        }
+      });
+    });
+
+    // initial load
+    loadAll();
+
+    // expose debug (optional) for console
+    try{ window.__jg_v3 = { persistAll, loadAll, generate }; }catch(e){}
+
+    // autosave interval (light)
+    setInterval(()=>{ persistAll(); }, 2500);
+
+  })();
+
+   const giSelect = document.getElementById("giSelect");
+const giNameInput = document.getElementById("giName");
+
+// Load saved value
+const savedGISelect = localStorage.getItem("giSelect");
+const savedGIName = localStorage.getItem("giName");
+
+// Set default value on load
+if (savedGISelect) giSelect.value = savedGISelect;
+else giSelect.value = "PAMEKASAN";
+
+if (savedGIName) giNameInput.value = savedGIName;
+
+// Visibility control
+function syncGIVisibility() {
+  if (giSelect.value === "other") {
+    giNameInput.style.display = "block";
+    if (!giNameInput.value) giNameInput.focus();
+  } else {
+    giNameInput.style.display = "none";
+    giNameInput.value = giSelect.value;
+  }
+}
+
+// Apply visibility state on load
+syncGIVisibility();
+
+// Save changes
+giSelect.addEventListener("change", () => {
+  localStorage.setItem("giSelect", giSelect.value);
+  syncGIVisibility();
+});
+
+giNameInput.addEventListener("input", () => {
+  localStorage.setItem("giName", giNameInput.value);
+});
+
+// Safely attach pesanTambahan change to persistAll if available
+document.addEventListener('DOMContentLoaded', ()=>{
+  const fn = window.__jg_v3?.persistAll;
+  const pEl = document.getElementById('pesanTambahan');
+  if(fn && pEl) pEl.addEventListener('change', fn);
+});
+
+// === AUTO GENERATE REALTIME ===
+  document.addEventListener('DOMContentLoaded', () => {
+    const { generate } = window.__jg_v3 || {};
+
+    if (typeof generate === 'function') {
+      const autoInputs = [
+        '#giSelect', '#giName', '#date', '#jobDesc',
+        '#dispatcher', '#pengawasManuver', '#pengawasPekerjaan', '#pengawasK3',
+        '#pesanTambahan'
+      ];
+
+      // Input dasar
+      autoInputs.forEach(sel => {
+        const el = document.querySelector(sel);
+        if (el) el.addEventListener('input', generate);
+        if (el) el.addEventListener('change', generate);
+      });
+
+      // Observer untuk baris pelepasan & penormalan (karena bisa ditambah/hapus dinamis)
+      const observeList = ['#releaseList', '#normalizeList'];
+      observeList.forEach(sel => {
+        const container = document.querySelector(sel);
+        if (!container) return;
+        const obs = new MutationObserver(generate);
+        obs.observe(container, { childList: true, subtree: true });
+
+        // tambahkan juga listener pada input dinamis
+        container.addEventListener('input', generate);
+        container.addEventListener('change', generate);
+      });
+
+      console.log('[AutoGenerate] aktif');
+    }
+  });
+
+  </script>
+
+  <footer class="text-center mt-4">
+  <div class="footer-badge">© 2025 Created by <strong>Chepp — Japp</strong></div>
+</footer>
+
+</body>
+</html>
